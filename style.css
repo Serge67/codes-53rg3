@@ -15,4 +15,5 @@ label.bouton input{position:absolute;opacity:0;width:1px;height:1px;padding:0}la
 .msg{margin:8px 0 0;min-height:0;font-weight:600}.msg:empty{display:none}.err{color:#ff9a9a}.ok{color:#6ee7a0}
 #code{display:block;font:600 16px/1.6 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;background:#12101a;border-radius:11px;padding:13px;user-select:all;-webkit-user-select:all}
 .cache{position:absolute;opacity:0;height:1px!important;width:1px!important;padding:0!important;margin:0!important;border:0!important;pointer-events:none}
+.ou{margin:14px 0 8px;font-size:15px}#video{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:#000;margin:12px 0}#qr{display:block;width:min(100%,440px);height:auto;margin:12px auto;border-radius:8px;image-rendering:pixelated}
 .ligne{border-top:1px solid #ffffff1f;padding:9px 0;font-size:15px}.ligne b{display:block}

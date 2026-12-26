@@ -12,7 +12,7 @@
   const enB64 = (o) => btoa(String.fromCharCode(...o));
   const url = (o) => enB64(o).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const grouper = (s, n) => s.match(new RegExp(`.{1,${n}}`, "g")).join("-");
-  let cle = null, dernier = null, cacheDepuis = 0;
+  let cle = null, dernier = null, cacheDepuis = 0, protege = "", flux = null;
 
   function dire(id, texte, bon) { $(id).textContent = texte; $(id).className = "msg " + (bon ? "ok" : "err"); }
   function base32(octets) {
@@ -116,11 +116,35 @@
   };
   $("exporter").onclick = () => copier(lireJournal().map((x) => `${x.date} | ${x.logiciel} | ${x.machine} | ${x.qui || "-"} | iPhone`).join("\n"), $("exporter"));
 
+  function adopter(t) { localStorage.setItem(STOCK, t); arreterScan(); dire("msgImport", ""); dire("msgScan", ""); vue(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); }
+
+  // ---------- QR code lu avec l'appareil photo (les images restent sur l'appareil)
+  function arreterScan() { if (flux) flux.getTracks().forEach((t) => t.stop()); flux = null; $("video").srcObject = null; $("camera").hidden = true; $("scanner").hidden = false; }
+  async function scanner() {
+    dire("msgScan", ""); $("scanner").hidden = true;
+    let f;
+    try { f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "environment", width: { ideal: 1280 }, height: { ideal: 1280 } } }); }
+    catch (e) { arreterScan(); return dire("msgScan", e.name === "NotAllowedError" ? "L'appareil photo est refusé. Touche à nouveau « Scanner » et choisis Autoriser." : "L'appareil photo n'est pas disponible. Utilise plutôt le fichier."); }
+    if (document.hidden) { f.getTracks().forEach((t) => t.stop()); return arreterScan(); }
+    flux = f; const v = $("video"), toile = document.createElement("canvas"), g = toile.getContext("2d", { willReadFrequently: true });
+    $("camera").hidden = false; v.srcObject = f; try { await v.play(); } catch { /* interrompu */ }
+    while (flux === f) {
+      const c = Math.min(v.videoWidth, v.videoHeight);
+      if (c) {   // le carré du milieu, comme à l'écran
+        const n = toile.width = toile.height = Math.min(c, 900); g.drawImage(v, (v.videoWidth - c) / 2, (v.videoHeight - c) / 2, c, c, 0, 0, n, n);
+        const r = window.jsQR(g.getImageData(0, 0, n, n).data, n, n, { inversionAttempts: "dontInvert" });
+        if (r && r.data) { if (protegeValide(r.data)) return adopter(r.data); dire("msgScan", "Ce QR code n'est pas celui de ta clé."); }
+      }
+      await new Promise((k) => setTimeout(k, 120));
+    }
+  }
+  $("scanner").onclick = scanner; $("arreterScan").onclick = arreterScan;
+
   $("fichierProtege").onchange = async (e) => {
     const f = e.target.files[0]; e.target.value = ""; if (!f) return;
     const t = f.size < 5000 ? (await f.text()).trim() : "";
     if (!protegeValide(t)) return dire("msgImport", t && !t.startsWith(ENTETE) && t.length < 200 ? "Ce fichier n'est pas protégé. Prépare d'abord cle-iphone.txt sur ton PC." : "Ce n'est pas le fichier cle-iphone.txt.");
-    localStorage.setItem(STOCK, t); dire("msgImport", ""); vue(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+    adopter(t);
   };
   $("formPrep").onsubmit = async (e) => {
     e.preventDefault(); const f = $("fichierCle").files[0], m = $("mdp1").value;
@@ -130,18 +154,22 @@
     try {
       let o; try { o = deB64(await f.text()); } catch { throw new Error("ce n'est pas le fichier de ta clé privée"); }
       await importerCle(o); const t = await proteger(o, m); o.fill(0);
-      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([t], { type: "text/plain" })), download: "cle-iphone.txt" });
-      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); $("formPrep").reset();
-      dire("msgPrep", "✓ cle-iphone.txt est dans tes Téléchargements. Envoie-le sur ton iPhone.", true);
+      protege = t; window.dessinerQR($("qr"), t); $("formPrep").reset(); $("formPrep").hidden = true; $("blocQR").hidden = false;
+      dire("msgPrep", "✓ Ta clé protégée est prête.", true);
     } catch (x) { dire("msgPrep", `Impossible : ${x.message}.`); }
   };
+  $("enregistrer").onclick = () => {
+    const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([protege], { type: "text/plain" })), download: "cle-iphone.txt" });
+    a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); dire("msgPrep", "✓ cle-iphone.txt est dans tes Téléchargements.", true);
+  };
+  $("masquerQR").onclick = () => { protege = ""; $("qr").width = $("qr").height = 0; $("blocQR").hidden = true; $("formPrep").hidden = false; dire("msgPrep", ""); };
   $("formMdp").onsubmit = async (e) => {
     e.preventDefault(); dire("msgMdp", "Ouverture…", true);
     try { cle = await ouvrir(localStorage.getItem(STOCK), $("mdp").value); $("mdp").value = ""; dire("msgMdp", ""); vue(); } catch (x) { dire("msgMdp", `Impossible : ${x.message}.`); }
   };
   $("oublier").onclick = () => { if (confirm("Retirer la clé de cet appareil ? La clé de ton PC n'est pas touchée. Il faudra réimporter cle-iphone.txt.")) { localStorage.removeItem(STOCK); fermer(); } };
   $("verrouiller").onclick = fermer;
-  document.addEventListener("visibilitychange", () => { if (document.hidden) cacheDepuis = Date.now(); else if (cle && Date.now() - cacheDepuis > ATTENTE) fermer(); });
+  document.addEventListener("visibilitychange", () => { if (document.hidden) { cacheDepuis = Date.now(); arreterScan(); } else if (cle && Date.now() - cacheDepuis > ATTENTE) fermer(); });
 
   if (!window.crypto || !crypto.subtle) { document.querySelector("main").append("Cette page doit être ouverte en https."); return; }
   vue();

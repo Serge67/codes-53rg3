@@ -10,16 +10,23 @@
 
 <section id="vueDepart" hidden>
   <div class="carte"><h2>📱 Installer ta clé sur cet iPhone</h2>
-    <p>Choisis le fichier <b>cle-iphone.txt</b> préparé sur ton PC.</p>
-    <label class="bouton"><input type="file" id="fichierProtege">Choisir cle-iphone.txt</label>
+    <p>Sur ton PC, ouvre cette même adresse et prépare la clé. Un QR code s'affiche : scanne-le ici.</p>
+    <button class="bouton" id="scanner">📷 Scanner le QR code</button>
+    <div id="camera" hidden><video id="video" playsinline muted></video><p>Vise le QR code sur l'écran du PC, en entier.</p><button class="bouton second" id="arreterScan">Annuler</button></div>
+    <p id="msgScan" class="msg" role="status"></p>
+    <p class="ou">ou bien, avec le fichier :</p>
+    <label class="bouton second"><input type="file" id="fichierProtege">Choisir cle-iphone.txt</label>
     <p id="msgImport" class="msg" role="status"></p></div>
   <details class="carte" id="blocPC"><summary>💻 Je suis sur le PC : préparer la clé</summary>
     <p>Ta clé est protégée par un mot de passe, ici, sur ton PC. Rien n'est envoyé sur Internet.</p>
     <form id="formPrep"><label>1. Le fichier <b>cle-privee-studio-ia.txt</b><input type="file" id="fichierCle"></label>
     <label>2. Un mot de passe (12 caractères ou plus)<input type="password" id="mdp1" autocomplete="new-password"></label>
     <label>3. Le même mot de passe<input type="password" id="mdp2" autocomplete="new-password"></label>
-    <button class="bouton">Créer cle-iphone.txt</button></form>
-    <p id="msgPrep" class="msg" role="status"></p></details>
+    <button class="bouton">Afficher le QR code</button></form>
+    <p id="msgPrep" class="msg" role="status"></p>
+    <div id="blocQR" hidden><canvas id="qr" role="img" aria-label="QR code de la clé protégée"></canvas>
+      <p>Sur l'iPhone : ouvre l'application avec son icône, touche « Scanner le QR code », puis entre ton mot de passe. Ne montre ce QR code à personne.</p>
+      <div class="deux"><button class="bouton" id="masquerQR">C'est fait, masquer</button><button class="bouton second" id="enregistrer">Enregistrer cle-iphone.txt</button></div></div></details>
 </section>
 
 <section id="vueMdp" hidden><form class="carte" id="formMdp"><h2>🔑 Ton mot de passe</h2>
@@ -38,4 +45,4 @@
     <div class="deux"><button class="bouton" id="copier">Copier</button><button class="bouton second" id="partager">Envoyer…</button></div></div>
   <details class="carte"><summary>📒 Codes donnés avec cet iPhone</summary><div id="journal"></div><button class="petit" id="exporter">Copier la liste</button></details>
 </section>
-</main><script src="app.js"></script></body></html>
+</main><script src="qr.js"></script><script src="jsqr.js"></script><script src="app.js"></script></body></html>
