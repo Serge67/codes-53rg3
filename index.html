@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#181422">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Codes 53RG3">
+<title>Codes 53RG3</title><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="style.css"></head>
+<body><main>
+<header><img src="icon-192.png" alt="" width="44" height="44"><h1>Codes 53RG3</h1><button id="verrouiller" class="petit" hidden>🔒 Fermer</button></header>
+
+<section id="vueDepart" hidden>
+  <div class="carte"><h2>📱 Installer ta clé sur cet iPhone</h2>
+    <p>Choisis le fichier <b>cle-iphone.txt</b> préparé sur ton PC.</p>
+    <label class="bouton"><input type="file" id="fichierProtege">Choisir cle-iphone.txt</label>
+    <p id="msgImport" class="msg" role="status"></p></div>
+  <details class="carte" id="blocPC"><summary>💻 Je suis sur le PC : préparer la clé</summary>
+    <p>Ta clé est protégée par un mot de passe, ici, sur ton PC. Rien n'est envoyé sur Internet.</p>
+    <form id="formPrep"><label>1. Le fichier <b>cle-privee-studio-ia.txt</b><input type="file" id="fichierCle"></label>
+    <label>2. Un mot de passe (12 caractères ou plus)<input type="password" id="mdp1" autocomplete="new-password"></label>
+    <label>3. Le même mot de passe<input type="password" id="mdp2" autocomplete="new-password"></label>
+    <button class="bouton">Créer cle-iphone.txt</button></form>
+    <p id="msgPrep" class="msg" role="status"></p></details>
+</section>
+
+<section id="vueMdp" hidden><form class="carte" id="formMdp"><h2>🔑 Ton mot de passe</h2>
+  <input type="text" autocomplete="username" value="Codes 53RG3" readonly class="cache" tabindex="-1" aria-hidden="true">
+  <input type="password" id="mdp" autocomplete="current-password" aria-label="Mot de passe">
+  <button class="bouton">Ouvrir</button><p id="msgMdp" class="msg" role="status"></p>
+  <button type="button" id="oublier" class="lien">Retirer la clé de cet appareil</button></form></section>
+
+<section id="vueCode" hidden>
+  <div class="carte"><h2>1. Le logiciel</h2><div id="logiciels" role="radiogroup" aria-label="Logiciel"></div></div>
+  <div class="carte"><h2>2. Le code machine</h2>
+    <input id="machine" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX" aria-label="Code machine"><p id="msgMachine" class="msg" role="status"></p>
+    <label>Pour qui (facultatif)<input id="pourQui" autocomplete="off" maxlength="80"></label>
+    <button class="bouton" id="creer" disabled>Créer le code</button><p id="msgCode" class="msg" role="status"></p></div>
+  <div class="carte" id="resultat" hidden><h2 id="titreCode"></h2><output id="code"></output>
+    <div class="deux"><button class="bouton" id="copier">Copier</button><button class="bouton second" id="partager">Envoyer…</button></div></div>
+  <details class="carte"><summary>📒 Codes donnés avec cet iPhone</summary><div id="journal"></div><button class="petit" id="exporter">Copier la liste</button></details>
+</section>
+</main><script src="app.js"></script></body></html>
